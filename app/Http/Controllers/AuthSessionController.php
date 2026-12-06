@@ -23,7 +23,9 @@ class AuthSessionController extends Controller
             abort_unless($owner && $owner->is_active && ($provider || $owner->role === 'user'), 401, 'Session is unavailable.');
             DB::table($table)->where('id', $row->id)->update(['revoked_at' => now()]);
             $owner->tokens()->whereKey($row->access_token_id)->delete();
-            return response()->json(['success' => true, 'data' => $sessions->issue($owner, $request, $row->device_name, false)])
+            return response()->json(['success' => true, 'data' => $sessions->issue(
+                $owner, $request, $row->device_name, false, accountDeviceId: $row->account_device_id ?? null
+            )])
                 ->header('Cache-Control', 'private, no-store');
         }, 3);
     }
@@ -38,6 +40,9 @@ class AuthSessionController extends Controller
 
     public function index(Request $request)
     {
+        if ($request->query('group_by') === 'device') {
+            return $this->devices($request);
+        }
         $current = $request->user()->currentAccessToken()?->id;
         $rows = $request->user()->tokens()->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->get()
             ->map(fn ($token) => ['id' => $token->id, 'device' => $token->name, 'ip' => $token->ip_address,
@@ -47,9 +52,43 @@ class AuthSessionController extends Controller
 
     public function destroy(Request $request, string $id, AuthSessions $sessions)
     {
+        if (preg_match('/^device-([1-9][0-9]*)$/D', $id, $match)) {
+            $sessions->revokeDevice($request->user(), (int) $match[1]);
+            return response()->json(['success' => true]);
+        }
         $token = $request->user()->tokens()->whereKey($id)->firstOrFail();
         DB::transaction(fn () => $sessions->revokeOne($request->user(), $token->id));
         return response()->json(['success' => true]);
+    }
+
+    private function devices(Request $request)
+    {
+        $user = $request->user();
+        $current = $user->currentAccessToken()?->id;
+        $active = $user->tokens()->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))->get();
+        $byDevice = $active->whereNotNull('account_device_id')->groupBy('account_device_id');
+        $refreshable = DB::table('refresh_tokens')->where('user_id', $user->id)
+            ->whereNotNull('account_device_id')->whereNull('revoked_at')->where('expires_at', '>', now())
+            ->distinct()->pluck('account_device_id')->flip();
+        $rows = DB::table('account_devices')->where('user_id', $user->id)->orderByDesc('last_active_at')->get()
+            ->map(function ($device) use ($byDevice, $refreshable, $current) {
+                $tokens = $byDevice->get($device->id, collect());
+                $lastUsed = $tokens->max(fn ($token) => $token->last_used_at?->toDateTimeString());
+                return [
+                    'id' => 'device-'.$device->id,
+                    'device' => $device->name,
+                    'last_used' => \Illuminate\Support\Carbon::parse(max($lastUsed, $device->last_active_at))->toIso8601String(),
+                    'is_current' => $tokens->contains('id', $current),
+                    'signed_in' => $tokens->isNotEmpty() || $refreshable->has($device->id),
+                ];
+            })->concat($active->whereNull('account_device_id')->map(fn ($token) => [
+                'id' => $token->id,
+                'device' => $token->name,
+                'last_used' => ($token->last_used_at ?? $token->created_at)?->toIso8601String(),
+                'is_current' => $token->id === $current,
+                'signed_in' => true,
+            ]))->values();
+        return response()->json(['success' => true, 'data' => $rows])->header('Cache-Control', 'private, no-store');
     }
 
     public function destroyAll(Request $request, AuthSessions $sessions)
