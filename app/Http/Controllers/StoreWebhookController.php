@@ -13,7 +13,10 @@ class StoreWebhookController extends Controller
 {
     public function __invoke(Request $request, string $platform, StorePurchaseVerifier $verifier, StoreBillingController $billing)
     {
-        abort_unless(config('launch.billing_enabled'), 503, 'Store billing is disabled.');
+        $billingEnabled = (bool) config('launch.billing_enabled');
+        if ($platform === 'apple') {
+            abort_unless($billingEnabled, 503, 'Store billing is disabled.');
+        }
         abort_if(strlen($request->getContent()) > 32768, 413);
         if ($platform === 'apple') {
             $data = $request->validate(['signedPayload' => ['required', 'string', 'max:32000']]);
@@ -30,6 +33,10 @@ class StoreWebhookController extends Controller
             $notification = json_decode($decoded, true, flags: JSON_THROW_ON_ERROR);
             abort_unless(($notification['packageName'] ?? '') === config('launch.google.package_name'), 403);
             $reference = $notification['subscriptionNotification']['purchaseToken'] ?? $notification['voidedPurchaseNotification']['purchaseToken'] ?? null;
+            if (isset($notification['testNotification']['version']) && $reference === null) {
+                return response()->noContent();
+            }
+            abort_unless($billingEnabled, 503, 'Store billing is disabled.');
         }
         if (!$reference) return response()->noContent();
         // Notification fields never directly update access; both stores are queried again.

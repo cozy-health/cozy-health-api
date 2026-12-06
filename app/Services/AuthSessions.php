@@ -15,7 +15,7 @@ class AuthSessions
         return $owner instanceof Provider ? 'provider_refresh_tokens' : 'refresh_tokens';
     }
 
-    public function issue($owner, Request $request, ?string $name = null, bool $notify = true, ?string $verifiedDeviceHash = null): array
+    public function issue($owner, Request $request, ?string $name = null, bool $notify = true, ?string $verifiedDeviceHash = null, ?int $accountDeviceId = null): array
     {
         $request->validate(['device_id' => ['sometimes', 'string', 'max:120'], 'device_name' => ['sometimes', 'string', 'max:120'],
             'device_proof' => ['sometimes', 'nullable', 'string', 'size:64', 'regex:/^[a-f0-9]+$/']]);
@@ -26,11 +26,24 @@ class AuthSessions
             if ($verifiedDeviceHash === null) return $security->begin($owner, $request, $name);
         }
         $expires = now()->addMinutes($name === 'cozy-provider-dashboard' ? 30 : 60);
-        $pair = DB::transaction(function () use ($owner, $request, $name, $expires, $verifiedDeviceHash) {
+        $pair = DB::transaction(function () use ($owner, $request, $name, $expires, $verifiedDeviceHash, $accountDeviceId, $notify) {
             $locked = $owner->newQuery()->whereKey($owner->id)->lockForUpdate()->first();
             abort_unless($locked && $locked->is_active, 403, 'This account has been disabled.');
+            if ($owner instanceof User && ($verifiedDeviceHash !== null || $notify)
+                && $accountDeviceId === null && $request->filled('device_id')) {
+                $identity = ['user_id' => $owner->id, 'device_hash' => hash('sha256', (string) $request->input('device_id'))];
+                DB::table('account_devices')->updateOrInsert($identity, ['name' => $name, 'last_active_at' => now()]);
+                $accountDeviceId = DB::table('account_devices')->where($identity)->value('id');
+            }
+            if ($accountDeviceId !== null) {
+                DB::table('account_devices')->where('user_id', $owner->id)->where('id', $accountDeviceId)
+                    ->update(['last_active_at' => now()]);
+            }
             $token = $owner->createToken($name, ['*'], $expires);
-            $token->accessToken->forceFill(['ip_address' => $request->ip()])->save();
+            $token->accessToken->forceFill([
+                'ip_address' => $request->ip(),
+                'account_device_id' => $accountDeviceId,
+            ])->save();
             if ($verifiedDeviceHash !== null) {
                 $token->accessToken->forceFill(['security_device_hash' => $verifiedDeviceHash])->save();
                 DB::table('known_devices')->where('owner_type', $owner->getMorphClass())->where('owner_id', $owner->id)
@@ -41,6 +54,7 @@ class AuthSessions
                 'user_id' => $owner->id, 'access_token_id' => $token->accessToken->id,
                 'token_hash' => hash('sha256', $refresh), 'device_name' => $name,
                 'ip_address' => $request->ip(), 'expires_at' => now()->addDays(30), 'created_at' => now(),
+                ...($owner instanceof User ? ['account_device_id' => $accountDeviceId] : []),
             ]);
             return ['token' => $token->plainTextToken, 'refresh_token' => $refresh,
                 'expires_at' => $expires->toIso8601String(), 'refresh_expires_at' => now()->addDays(30)->toIso8601String()];
@@ -76,7 +90,25 @@ class AuthSessions
 
     public function revokeOne($owner, int $tokenId): void
     {
+        $device = $owner->tokens()->whereKey($tokenId)->value('account_device_id');
+        if ($device !== null && $owner instanceof User) {
+            DB::table('account_devices')->where('id', $device)->where('user_id', $owner->id)
+                ->update(['last_active_at' => now()]);
+        }
         DB::table($this->table($owner))->where('user_id', $owner->id)->where('access_token_id', $tokenId)->update(['revoked_at' => now()]);
         $owner->tokens()->whereKey($tokenId)->delete();
+    }
+
+    public function revokeDevice(User $owner, int $deviceId): void
+    {
+        DB::transaction(function () use ($owner, $deviceId) {
+            $owner->newQuery()->whereKey($owner->id)->lockForUpdate()->firstOrFail();
+            $device = DB::table('account_devices')->where('user_id', $owner->id)->where('id', $deviceId);
+            abort_unless($device->exists(), 404, 'Device not found.');
+            DB::table('refresh_tokens')->where('user_id', $owner->id)->where('account_device_id', $deviceId)
+                ->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            $owner->tokens()->where('account_device_id', $deviceId)->delete();
+            $device->update(['last_active_at' => now()]);
+        }, 3);
     }
 }

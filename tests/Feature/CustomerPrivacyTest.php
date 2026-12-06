@@ -48,6 +48,18 @@ class CustomerPrivacyTest extends TestCase
         return $admin;
     }
 
+    public function test_export_filter_returns_only_the_signed_in_customers_exports(): void
+    {
+        $customer = $this->customer();
+        $export = $this->submit($customer);
+        $this->submit($customer, 'deletion');
+        $this->submit($this->customer());
+        $this->login($customer);
+        $this->getJson('/api/v1/privacy-requests?kind=export')
+            ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.data.0.id', $export);
+        $this->getJson('/api/v1/privacy-requests')->assertOk()->assertJsonPath('data.total', 2);
+    }
+
     private function approve(string $id, int $version = 1)
     {
         return $this->postJson('/api/v1/admin/privacy-requests/'.$id.'/process', ['decision' => 'approve', 'outcome' => 'Verified customer request.', 'expected_version' => $version]);

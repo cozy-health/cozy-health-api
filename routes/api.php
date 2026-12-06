@@ -360,10 +360,13 @@ foreach (['v1/auth', 'v1/provider/auth'] as $securityPrefix) {
     });
 }
 foreach (['v1/auth' => ['auth:sanctum', EnsurePatient::class], 'v1/provider/auth' => ['auth:provider', EnsureActiveProvider::class]] as $securityPrefix => $securityMiddleware) {
-    Route::prefix($securityPrefix)->middleware([...$securityMiddleware, 'throttle:10,1'])->group(function () {
-        Route::get('security', [\App\Http\Controllers\SignInSecurityController::class, 'show']);
-        Route::post('security/reauthenticate', [\App\Http\Controllers\SignInSecurityController::class, 'reauthenticate']);
-        Route::put('security', [\App\Http\Controllers\SignInSecurityController::class, 'update']);
+    Route::prefix($securityPrefix)->middleware($securityMiddleware)->group(function () {
+        Route::get('security', [\App\Http\Controllers\SignInSecurityController::class, 'show'])
+            ->middleware('throttle:30,1,signin-security-read-');
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::post('security/reauthenticate', [\App\Http\Controllers\SignInSecurityController::class, 'reauthenticate']);
+            Route::put('security', [\App\Http\Controllers\SignInSecurityController::class, 'update']);
+        });
     });
 }
 Route::prefix('v1/admin/age-cases')->middleware(['auth:sanctum', 'role:admin', 'admin.manage:guardians', 'throttle:30,1'])->group(function () {

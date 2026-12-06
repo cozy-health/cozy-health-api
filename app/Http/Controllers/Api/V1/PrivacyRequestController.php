@@ -16,9 +16,15 @@ class PrivacyRequestController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['page' => 'sometimes|integer|min:1']);
+        $data = $request->validate([
+            'page' => 'sometimes|integer|min:1',
+            'kind' => 'sometimes|in:export,correction,deletion',
+        ]);
+        $requests = PrivacyRequest::where('user_id', $request->user()->id)
+            ->when(isset($data['kind']), fn ($query) => $query->where('kind', $data['kind']))
+            ->latest()->paginate(20, ['*'], 'page', $data['page'] ?? 1);
 
-        return response()->json(['data' => PrivacyRequest::where('user_id', $request->user()->id)->latest()->paginate(20, ['*'], 'page', $data['page'] ?? 1)])->header('Cache-Control', 'private, no-store');
+        return response()->json(['data' => $requests])->header('Cache-Control', 'private, no-store');
     }
 
     public function store(Request $request, CustomerPrivacy $privacy)

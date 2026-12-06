@@ -7669,14 +7669,17 @@
             }
           },
           {
-            "name": "per_page",
+            "name": "kind",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "integer",
-              "minimum": 1
+              "type": "string",
+              "enum": [
+                "export",
+                "correction",
+                "deletion"
+              ]
             },
-            "description": "Page size. The operation validator, not a global default, determines its maximum and default."
+            "description": "Filter the signed-in customer’s records before pagination."
           }
         ],
         "responses": {
@@ -13049,7 +13052,7 @@
         ],
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/Api/V1/WellnessCatalogController.php:23",
-        "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/WellnessCatalogController.php:23. ",
+        "description": "Lists challenges and progress for the signed-in customer. Activity is null for legacy manual tasks, or mood, journal, or breathing. Saved mood progress counts distinct local dates during the seven-day window. Journal progress uses saved reflections after enrollment.",
         "parameters": [],
         "responses": {
           "200": {
@@ -13190,7 +13193,7 @@
         ],
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/Api/V1/WellnessCatalogController.php:44",
-        "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/WellnessCatalogController.php:44. ",
+        "description": "Reports a completed manual task or a completed two-minute breathing timer. Mood and journal challenges derive progress from saved records and reject manual completion.",
         "parameters": [
           {
             "name": "id",
@@ -13219,6 +13222,13 @@
                       "min:1",
                       "max:90"
                     ]
+                  },
+                  "elapsed_seconds": {
+                    "type": "integer",
+                    "enum": [
+                      120
+                    ],
+                    "description": "Required for the breathing challenge, with day=1."
                   }
                 },
                 "required": [
@@ -13739,7 +13749,19 @@
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/AuthSessionController.php:39",
         "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/AuthSessionController.php:39. ",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "group_by",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "device"
+              ]
+            },
+            "description": "Opt in to recognized devices and individually revocable legacy sessions."
+          }
+        ],
         "responses": {
           "200": {
             "description": "HTTP 200 response.",
@@ -13990,14 +14012,15 @@
         ],
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/AuthSessionController.php:48",
-        "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/AuthSessionController.php:48. ",
+        "description": "An individual session ID revokes that session. A device-<id> revokes every access and refresh session for that owned device and retains its history.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^(device-)?[1-9][0-9]*$"
             }
           }
         ],
@@ -27287,7 +27310,7 @@
         ],
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/StoreWebhookController.php:14",
-        "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14. ",
+        "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14.  An authenticated Google Play Pub/Sub test notification for the configured package can receive HTTP 204 while checkout is disabled. Purchase processing still requires billing to be enabled.",
         "parameters": [
           {
             "name": "platform",
@@ -27325,7 +27348,7 @@
         },
         "responses": {
           "204": {
-            "description": "Successful operation with no response body."
+            "description": "Validated test notification or notification with no applicable purchase."
           },
           "404": {
             "description": "Requested or accessible resource not found."

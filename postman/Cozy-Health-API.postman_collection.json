@@ -4046,7 +4046,7 @@
                 "challenges"
               ]
             },
-            "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/WellnessCatalogController.php:23. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion."
+            "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/WellnessCatalogController.php:23. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.\nBuilt-in activity progress is account scoped. Mood counts distinct local check-in dates, journal uses saved reflections, and breathing uses an idempotently recorded completion."
           }
         },
         {
@@ -4134,7 +4134,7 @@
                 }
               ]
             },
-            "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/WellnessCatalogController.php:44. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.",
+            "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/WellnessCatalogController.php:44. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.\nFor an enrolled breathing challenge, send {\"day\":1,\"elapsed_seconds\":120}. This request is only expected to succeed for breathing and legacy manual tasks.",
             "body": {
               "mode": "raw",
               "raw": "{}",
@@ -4544,7 +4544,7 @@
                 "sessions"
               ]
             },
-            "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/AuthSessionController.php:39. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion."
+            "description": "Current patient operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/AuthSessionController.php:39. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.\nAdd group_by=device for recognized device rows with signed_in. A device-<id> can be revoked through DELETE /me/sessions/{id}."
           }
         },
         {
@@ -12771,7 +12771,7 @@
                 }
               ]
             },
-            "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.",
+            "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.\nAn authenticated Google Play Pub/Sub test notification for the configured package can receive HTTP 204 while checkout is disabled. Purchase processing still requires billing to be enabled.",
             "body": {
               "mode": "raw",
               "raw": "{}",
