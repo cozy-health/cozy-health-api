@@ -12771,7 +12771,7 @@
                 }
               ]
             },
-            "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.",
+            "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.\nAn authenticated Google Play Pub/Sub test notification for the configured package can receive HTTP 204 while checkout is disabled. Purchase processing still requires billing to be enabled.",
             "body": {
               "mode": "raw",
               "raw": "{}",

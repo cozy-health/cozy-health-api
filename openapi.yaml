@@ -27310,7 +27310,7 @@
         ],
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/StoreWebhookController.php:14",
-        "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14. ",
+        "description": "Current public operation. No bearer authentication is applied by the router; callback signatures, challenge proofs and runtime configuration may still be required.Source: app/Http/Controllers/StoreWebhookController.php:14.  An authenticated Google Play Pub/Sub test notification for the configured package can receive HTTP 204 while checkout is disabled. Purchase processing still requires billing to be enabled.",
         "parameters": [
           {
             "name": "platform",
@@ -27348,7 +27348,7 @@
         },
         "responses": {
           "204": {
-            "description": "Successful operation with no response body."
+            "description": "Validated test notification or notification with no applicable purchase."
           },
           "404": {
             "description": "Requested or accessible resource not found."
