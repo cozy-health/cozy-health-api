@@ -87,7 +87,7 @@ class AuthHardeningTest extends TestCase
         foreach (['auth/register', 'provider/auth/register'] as $route) {
             $this->postJson('/api/v1/'.$route, ['name' => 'Test', 'email' => 'weak@example.test', 'password' => 'password123', 'password_confirmation' => 'password123'])
                 ->assertUnprocessable()->assertJsonValidationErrors('password');
-            $this->postJson('/api/v1/'.$route, ['name' => 'Test', 'email' => 'strong@example.test', 'password' => 'Tr0ub4dor', 'password_confirmation' => 'Tr0ub4dor'])->assertCreated();
+            $this->postJson('/api/v1/'.$route, ['name' => 'Test', 'email' => 'strong@example.test', 'password' => $strong = $route === 'auth/register' ? 'Tr0ub4dor!' : 'Tr0ub4dor', 'password_confirmation' => $strong])->assertCreated();
         }
     }
 
