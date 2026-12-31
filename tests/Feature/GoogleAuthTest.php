@@ -72,9 +72,18 @@ it('google signin links an existing verified email account', function () {
         ->assertOk()->assertJsonPath('data.is_new_user', false)->assertJsonPath('data.user.id', $user->id);
     expect($user->fresh()->google_sub)->toBe($this->googleClaims['sub'])
         ->and($user->fresh()->email_verified_at)->not->toBeNull()
-        ->and($user->fresh()->password)->toBe($password);
+        // The address was never confirmed, so the old password is not trusted.
+        ->and($user->fresh()->password)->not->toBe($password);
     $this->assertDatabaseCount('users', 1);
     Mail::assertNothingOutgoing();
+});
+
+it('google signin keeps the password of an account that had confirmed its email', function () {
+    $user = User::factory()->create(['email' => $this->googleClaims['email'], 'email_verified_at' => now()]);
+    $password = $user->password;
+    mockGoogleAuthClaims($this->googleClaims);
+    $this->postJson('/api/v1/auth/google', ['id_token' => 'test-id-token'])->assertOk();
+    expect($user->fresh()->password)->toBe($password);
 });
 
 it('google signin returns an existing user by google sub even when email changes', function () {

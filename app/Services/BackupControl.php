@@ -32,9 +32,14 @@ final class BackupControl
     public function endActivity(string $id): void { $this->store()->forget('activity:'.$id); }
     public function activeCount(): int
     {
-        // A crashed writer marker requires review; expiry is not evidence of completion.
+        // A deploy or crash can leave a marker behind for ever. No request or command
+        // that this guards runs for an hour, so an older marker is not running work.
         $prefix = config('backup.control_prefix').'activity:';
-        return DB::table('cache')->whereRaw('substr(`key`,1,?) = ?', [strlen($prefix), $prefix])->count();
+        return DB::table('cache')->whereRaw('substr(`key`,1,?) = ?', [strlen($prefix), $prefix])->pluck('value')
+            ->filter(function ($value): bool {
+                $marker = @unserialize((string) $value, ['allowed_classes' => false]);
+                return ! is_array($marker) || ($marker['started_at'] ?? PHP_INT_MAX) > time() - 3600;
+            })->count();
     }
     public function commandStarting(?string $name): void
     {

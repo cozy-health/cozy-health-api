@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Str;
 use App\Services\BackupCipher;
 use App\Services\BackupService;
 use App\Services\BackupControl;
@@ -213,6 +214,12 @@ it('preserves operator maintenance that replaces the backup-owned state during a
     expect(fn () => app(BackupService::class)->create())->toThrow(RuntimeException::class);
     expect(app()->isDownForMaintenance())->toBeTrue()->and(app()->maintenanceMode()->data()['operator'])->toBeTrue();
     expect(app(BackupControl::class)->store()->has('lease'))->toBeFalse();
+});
+
+it('ignores a marker left over from a process that stopped hours ago', function () {
+    $control = app(BackupControl::class);
+    $control->store()->forever('activity:'.Str::uuid(), ['started_at' => time() - 7200]);
+    expect($control->activeCount())->toBe(0);
 });
 
 it('does not expire unconfirmed writer markers and aborts without disturbing them', function () {
