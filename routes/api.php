@@ -147,15 +147,15 @@ Route::prefix('v1')->group(function () {
         return response()->json(['message' => 'Test email queued.'], 202);
     })->middleware(['auth:sanctum', 'role:admin', 'throttle:3,60']);
     Route::post('auth/register', [AuthController::class, 'register'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:5,1,register-');
     Route::post('auth/login', [AuthController::class, 'login'])
-        ->middleware(['throttle:10,1', LoginLockout::class]);
-    Route::post('auth/google', [AuthController::class, 'googleSignIn'])->middleware('throttle:10,1');
-    Route::post('auth/apple', [AuthController::class, 'appleSignIn'])->middleware('throttle:10,1');
+        ->middleware(['throttle:10,1,login-', LoginLockout::class]);
+    Route::post('auth/google', [AuthController::class, 'googleSignIn'])->middleware('throttle:10,1,google-');
+    Route::post('auth/apple', [AuthController::class, 'appleSignIn'])->middleware('throttle:10,1,apple-');
     Route::post('auth/forgot-password', [PasswordResetController::class, 'forgotPassword'])
-        ->middleware(['throttle:5,1', 'throttle:password-reset-email']);
+        ->middleware(['throttle:5,1,forgot-', 'throttle:password-reset-email']);
     Route::post('auth/reset-password', [PasswordResetController::class, 'resetPassword'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:5,1,reset-');
 });
 
 Route::middleware(['auth:sanctum', EnsurePatient::class, \App\Http\Middleware\EnforcePlanAccess::class])->prefix('v1')->group(function () {
