@@ -72,7 +72,7 @@ it('apple signin links an existing verified email account', function () {
         ->assertOk()->assertJsonPath('data.is_new_user', false)->assertJsonPath('data.user.id', $user->id);
     expect($user->fresh()->apple_sub)->toBe($this->appleClaims['sub'])
         ->and($user->fresh()->email_verified_at)->not->toBeNull()
-        ->and($user->fresh()->password)->toBe($password);
+        ->and($user->fresh()->password)->not->toBe($password) /* never confirmed, so not trusted */;
     $this->assertDatabaseCount('users', 1);
     Mail::assertNothingOutgoing();
 });
