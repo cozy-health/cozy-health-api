@@ -181,6 +181,8 @@ class AdminManagementTest extends TestCase
         Mail::fake(); $this->admin();
         foreach (array_keys(\App\Services\AdminEmailRegistry::EVENTS) as $event) $this->getJson('/api/v1/admin/emails/'.$event.'/preview')->assertOk()->assertJsonStructure(['data' => ['html']]);
         $this->postJson('/api/v1/admin/emails/test', ['email' => 'preview@example.test'])->assertStatus(202);
+$this->postJson('/api/v1/admin/emails/beta-invite', ['name' => 'Ada', 'email' => 'ada@example.test'])->assertStatus(202);
+        $this->postJson('/api/v1/admin/emails/beta-invite', ['name' => 'see https://bad.example', 'email' => 'ada@example.test'])->assertStatus(422);
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'test-send']);
         $this->getJson('/api/v1/admin/emails')->assertOk();
     }
