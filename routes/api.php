@@ -119,6 +119,7 @@ Route::prefix('v1')->group(function () {
             Route::get('emails', [\App\Http\Controllers\AdminEmailController::class, 'index']);
             Route::get('emails/{event}/preview', [\App\Http\Controllers\AdminEmailController::class, 'preview']);
             Route::post('emails/test', [\App\Http\Controllers\AdminEmailController::class, 'test'])->middleware('throttle:admin-email-test');
+            Route::post('emails/beta-invite', [\App\Http\Controllers\AdminEmailController::class, 'betaInvite'])->middleware('throttle:admin-beta-invite');
         });
     });
     Route::get('admin/metrics/insights', \App\Http\Controllers\AdminInsightsController::class)

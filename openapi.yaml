@@ -11142,6 +11142,102 @@
         }
       }
     },
+    "/api/v1/admin/emails/beta-invite": {
+      "post": {
+        "operationId": "post_admin__emails__beta-invite",
+        "summary": "POST admin/emails/beta-invite",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminAuth": []
+          }
+        ],
+        "x-cozy-handler": "App\\Http\\Controllers\\AdminEmailController@betaInvite",
+        "x-cozy-middleware": [
+          "api",
+          "auth:sanctum",
+          "role:admin",
+          "throttle:60,1,admin-management-",
+          "admin.manage:email",
+          "throttle:admin-beta-invite"
+        ],
+        "x-cozy-validation-source": [],
+        "x-cozy-source": "app/Http/Controllers/AdminEmailController.php",
+        "description": "Queues a provider beta invitation email. admin.manage:email",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 190
+                  }
+                },
+                "required": [
+                  "name",
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "HTTP 202 response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-role credentials."
+          },
+          "403": {
+            "description": "Role, scope, plan, consent, eligibility or current assignment denied."
+          },
+          "422": {
+            "description": "Request validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded; honor Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Delay before retrying, when supplied."
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/emails/test": {
       "post": {
         "operationId": "post_admin__emails__test",
