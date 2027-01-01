@@ -3182,6 +3182,54 @@
           }
         },
         {
+          "name": "POST admin/emails/beta-invite",
+          "x-cozy-operation-id": "post_admin__emails__beta-invite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/emails/beta-invite",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "emails",
+                "beta-invite"
+              ]
+            },
+            "description": "Queues a provider beta invitation email to an owned synthetic address. admin.manage:email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Synthetic Tester\", \"email\": \"synthetic@example.test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "GET admin/metrics/insights",
           "x-cozy-operation-id": "get_admin__metrics__insights",
           "request": {

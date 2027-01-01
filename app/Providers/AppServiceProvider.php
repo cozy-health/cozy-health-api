@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by('provider-invitation:'.$request->user()->id));
         \Illuminate\Support\Facades\RateLimiter::for('admin-email-test', fn ($request) =>
             \Illuminate\Cache\RateLimiting\Limit::perHour(3)->by('admin-email-test:'.$request->user()->id));
+        \Illuminate\Support\Facades\RateLimiter::for('admin-beta-invite', fn ($request) =>
+            \Illuminate\Cache\RateLimiting\Limit::perHour(10)->by('admin-beta-invite:'.$request->user()->id));
         \App\Models\SubscriptionStatus::updated(function ($subscription) {
             if (!\Illuminate\Support\Facades\Schema::hasTable('subscription_events')) return;
             if ($subscription->wasChanged(['status', 'plan', 'expires_at', 'cancelled_at'])) DB::table('subscription_events')->insert(['user_id' => $subscription->user_id,
