@@ -3044,6 +3044,16 @@
     "source": "app/Http/Controllers/Api/V1/Provider/ProviderMessageController.php:186"
   },
   {
+    "method": "POST",
+    "path": "/api/v1/provider/conversations/{linkId}/no-reply",
+    "operation_id": "post_provider__conversations___linkId___no_reply",
+    "classification": "supported",
+    "authentication": "provider",
+    "handler": "App\\Http\\Controllers\\Api\\V1\\Provider\\ProviderMessageController@noReply",
+    "validation_sources": [],
+    "source": "app/Http/Controllers/Api/V1/Provider/ProviderMessageController.php:186"
+  },
+  {
     "method": "GET",
     "path": "/api/v1/provider/quiz-shares",
     "operation_id": "get_provider__quiz_shares",
@@ -3114,6 +3124,16 @@
     "handler": "App\\Http\\Controllers\\Api\\V1\\Provider\\ProviderClientController@journals",
     "validation_sources": [],
     "source": "app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:62"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/provider/clients/{userId}/journal-shares",
+    "operation_id": "get_provider__clients___userId___journal_shares",
+    "classification": "supported",
+    "authentication": "provider",
+    "handler": "App\\Http\\Controllers\\Api\\V1\\Provider\\ProviderClientController@journalShares",
+    "validation_sources": [],
+    "source": "app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:80"
   },
   {
     "method": "GET",

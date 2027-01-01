@@ -19,6 +19,12 @@ class ProviderQuizSharingController extends Controller
             $links = $request->user()->clientLinks()->active()->where('consent_quizzes', true)->lockForUpdate()->get()->keyBy('user_id');
             $page = $this->query($request)->orderByDesc('quiz_shares.created_at')->paginate(ProviderClientAccess::pagination($request));
             foreach ($page as $share) ProviderAudit::record($request, $links[$share->user_id], 'list', 'quiz', $share->quiz_attempt_id);
+            // Providers see first names only.
+            $page->through(function ($share) {
+                $share->sender = preg_split('/\s+/u', trim((string) $share->sender))[0];
+
+                return $share;
+            });
             return response()->json($page);
         });
     }

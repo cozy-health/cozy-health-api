@@ -32,7 +32,11 @@ class ProviderMoodInsights
         foreach ($shared as $link) {
             $timezone = $this->timezone($link->user->timezone ?? null);
             $period = $this->period('week', $timezone);
-            $summary = $this->aggregate($entries->where('user_id', $link->user_id), $period);
+            $own = $entries->where('user_id', $link->user_id);
+            $summary = $this->aggregate($own, $period);
+            // Seven patient-local days, oldest first, for the dashboard's day dots.
+            $summary['days'] = array_map(fn ($day) => ['date' => $day['start'], 'check_ins' => $day['check_ins'],
+                'negative_check_ins' => $day['negative']], $this->buckets($own, $period));
             $summary['latest_check_in'] = isset($latest[$link->user_id])
                 ? CarbonImmutable::parse($latest[$link->user_id], 'UTC')->toIso8601String() : null;
             $summaries[$link->user_id] = $summary;

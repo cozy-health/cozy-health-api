@@ -34,15 +34,58 @@ class ProviderMessageController extends Controller
             $links = $this->provider($request)
                 ? app(\App\Services\Provider\ProviderOverviewData::class)->links($request->user())
                 : $this->links($request)->with(['user', 'provider'])->lockForUpdate()->get()->filter(fn ($link) => app(\App\Services\AgeEligibility::class)->allows($link->user));
-            return response()->json($links->values()->map(function ($link) use ($request) {
+            $rows = $links->values()->map(function ($link) use ($request) {
                 $messages = ProviderMessage::where('provider_client_link_id', $link->id);
 
-                return ['id' => $link->id, 'name' => $this->provider($request) ? preg_split('/\\s+/u', trim($link->user->name))[0] : $link->provider->name,
+                $row = ['id' => $link->id, 'name' => $this->provider($request) ? preg_split('/\\s+/u', trim($link->user->name))[0] : $link->provider->name,
                     'user_id' => $link->user_id, 'consent_flags' => $link->consentFlags(),
                     'unread' => (clone $messages)->where('sender', $this->provider($request) ? 'patient' : 'provider')->whereNull('read_at')->count(),
-                    'last_message_at' => $messages->max('created_at')];
-            }));
+                    'last_message_at' => (clone $messages)->max('created_at')];
+                if ($this->provider($request)) {
+                    $last = (clone $messages)->orderByDesc('id')->first();
+                    $row['last_message'] = $last ? $this->preview($last) : null;
+                    $row['needs_reply'] = $last && $last->sender === 'patient' && $last->id > (int) $link->no_reply_through_id;
+                    if ($last) {
+                        // Showing the text is access to the conversation, even if it is never opened.
+                        ProviderAudit::record($request, $link, 'list', 'message');
+                    }
+                }
+
+                return $row;
+            });
+
+            return response()->json($rows)->header('Cache-Control', 'private, no-store');
         });
+    }
+
+    public function noReply(Request $request, string $linkId)
+    {
+        abort_unless($this->provider($request), 403);
+        $request->validate(['through' => 'required|integer|min:1']);
+
+        return DB::transaction(function () use ($request, $linkId) {
+            $link = $this->links($request)->whereKey($linkId)->lockForUpdate()->firstOrFail();
+            abort_unless(app(\App\Services\AgeEligibility::class)->allows($link->user), 403, 'Patient records are unavailable.');
+            // Only a message the patient sent in this conversation can be dismissed; newer ones still need a reply.
+            $message = ProviderMessage::where('provider_client_link_id', $link->id)->where('sender', 'patient')
+                ->whereKey($request->integer('through'))->firstOrFail();
+            if ($message->id > (int) $link->no_reply_through_id) {
+                $link->forceFill(['no_reply_through_id' => $message->id])->save();
+                ProviderAudit::record($request, $link, 'update', 'message', (string) $message->id);
+            }
+
+            return response()->json(['message' => 'Marked as not needing a reply.']);
+        });
+    }
+
+    private function preview(ProviderMessage $message): array
+    {
+        $text = trim((string) $message->content);
+        if ($text === '') {
+            $text = $message->audio_attachment_id ? 'Voice message' : 'Shared a record';
+        }
+
+        return ['sender' => $message->sender, 'text' => \Illuminate\Support\Str::limit($text, 80)];
     }
 
     private function query($link, string $type, bool $grant = true)

@@ -25592,6 +25592,111 @@
         }
       }
     },
+    "/api/v1/provider/conversations/{linkId}/no-reply": {
+      "post": {
+        "operationId": "post_provider__conversations___linkId___no_reply",
+        "summary": "POST provider/conversations/{linkId}/no-reply",
+        "tags": [
+          "provider"
+        ],
+        "security": [
+          {
+            "providerAuth": []
+          }
+        ],
+        "x-cozy-handler": "App\\Http\\Controllers\\Api\\V1\\Provider\\ProviderMessageController@noReply",
+        "x-cozy-middleware": [
+          "api",
+          "auth:provider",
+          "App\\Http\\Middleware\\EnsureActiveProvider",
+          "throttle:60,1"
+        ],
+        "x-cozy-validation-source": [],
+        "x-cozy-source": "app/Http/Controllers/Api/V1/Provider/ProviderMessageController.php:186",
+        "description": "Current provider operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/Provider/ProviderMessageController.php:186. ",
+        "parameters": [
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "through": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "x-laravel-rules": [
+                      "required",
+                      "integer",
+                      "min:1"
+                    ]
+                  }
+                },
+                "required": [
+                  "through"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "HTTP 200 response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-role credentials."
+          },
+          "403": {
+            "description": "Role, scope, plan, consent, eligibility or current assignment denied."
+          },
+          "404": {
+            "description": "Requested or accessible resource not found."
+          },
+          "422": {
+            "description": "Request validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded; honor Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Delay before retrying, when supplied."
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/provider/quiz-shares": {
       "get": {
         "operationId": "get_provider__quiz_shares",
@@ -25943,6 +26048,53 @@
         "x-cozy-validation-source": [],
         "x-cozy-source": "app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:62",
         "description": "Current provider operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:62. ",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Missing, expired or wrong-role credentials."
+          },
+          "403": {
+            "description": "Role, scope, plan, consent, eligibility or current assignment denied."
+          },
+          "404": {
+            "description": "Requested or accessible resource not found."
+          },
+          "default": {
+            "description": "Controller-defined response. Consult the source reference for conditional fields and statuses; no uniform response envelope is promised."
+          }
+        }
+      }
+    },
+    "/api/v1/provider/clients/{userId}/journal-shares": {
+      "get": {
+        "operationId": "get_provider__clients___userId___journal_shares",
+        "summary": "GET provider/clients/{userId}/journal-shares",
+        "tags": [
+          "provider"
+        ],
+        "security": [
+          {
+            "providerAuth": []
+          }
+        ],
+        "x-cozy-handler": "App\\Http\\Controllers\\Api\\V1\\Provider\\ProviderClientController@journalShares",
+        "x-cozy-middleware": [
+          "api",
+          "auth:provider",
+          "App\\Http\\Middleware\\EnsureActiveProvider"
+        ],
+        "x-cozy-validation-source": [],
+        "x-cozy-source": "app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:80",
+        "description": "Current provider operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:80. ",
         "parameters": [
           {
             "name": "userId",

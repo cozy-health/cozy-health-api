@@ -119,6 +119,21 @@ class JournalSharingService
         }, 3);
     }
 
+    /** Newest copies still readable for this link. No body or audio. */
+    public function listFor(ProviderClientLink $link): array
+    {
+        return JournalShare::where('provider_client_link_id', $link->id)->whereNull('revoked_at')
+            ->orderByDesc('created_at')->limit(50)->get()
+            ->filter(fn (JournalShare $share) => $this->visible($link, $share))
+            ->map(fn (JournalShare $share) => ['id' => $share->id, 'conversation_id' => $link->id,
+                'kind' => ($share->snapshot['kind'] ?? null) === 'voice' ? 'voice' : 'text',
+                'title' => $share->snapshot['title'] ?? '',
+                'word_count' => ($share->snapshot['kind'] ?? null) === 'voice' ? null : count(preg_split('/\s+/u', (string) ($share->snapshot['body'] ?? ''), -1, PREG_SPLIT_NO_EMPTY)),
+                'duration' => $share->snapshot['audio']['duration'] ?? null,
+                'shared_at' => $share->created_at->toIso8601String()])
+            ->values()->all();
+    }
+
     /** Safe for existing clients which durably cache conversation messages: no text. */
     public function reference(ProviderClientLink $link, string $shareId): array
     {
