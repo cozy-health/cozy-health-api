@@ -126,7 +126,11 @@ class AuthController extends Controller
                         $user->google_sub = $claims['sub'];
                         $user->google_linked_at = now();
                         if ($user->email_verified_at === null) {
+                            // Nobody had proved they own this address, so whoever set the
+                            // password, and any sign-in made with it, is not trusted.
                             $user->email_verified_at = now();
+                            $user->password = Hash::make(Str::random(64));
+                            app(\App\Services\AuthSessions::class)->revoke($user);
                         }
                         $user->save();
                     }
@@ -233,7 +237,11 @@ class AuthController extends Controller
                         $user->apple_sub = $claims['sub'];
                         $user->apple_linked_at = now();
                         if ($user->email_verified_at === null) {
+                            // Nobody had proved they own this address, so whoever set the
+                            // password, and any sign-in made with it, is not trusted.
                             $user->email_verified_at = now();
+                            $user->password = Hash::make(Str::random(64));
+                            app(\App\Services\AuthSessions::class)->revoke($user);
                         }
                         $user->save();
                     }

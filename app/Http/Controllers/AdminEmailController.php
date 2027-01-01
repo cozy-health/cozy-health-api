@@ -18,6 +18,13 @@ class AdminEmailController extends Controller
     {
         return response()->json(['data' => ['html' => AdminEmailRegistry::preview($event)->render()]])->header('Cache-Control', 'private, no-store');
     }
+    public function betaInvite(Request $request)
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:80', 'not_regex:/[\r\n<>]|:\/\//'], 'email' => 'required|email|max:190']);
+        \Illuminate\Support\Facades\Mail::to($data['email'])->queue(new \App\Mail\BetaInviteMail($data['name'], $request->user()->name));
+        AdminAudit::record($request->user()->id, 'beta-invite', 'email', 'beta-invite');
+        return response()->json(['message' => 'Invitation queued.'], 202);
+    }
     public function test(Request $request)
     {
         $data = $request->validate(['email' => 'required|email|max:190']);

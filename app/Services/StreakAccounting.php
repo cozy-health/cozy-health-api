@@ -17,7 +17,7 @@ class StreakAccounting
         $milestones = [];
         foreach ($dates as $date) {
             if ($previous !== null) {
-                $gap = CarbonImmutable::parse($previous)->diffInDays(CarbonImmutable::parse($date)) - 1;
+                $gap = (int) CarbonImmutable::parse($previous)->diffInDays(CarbonImmutable::parse($date)) - 1;
                 if ($gap > 0) {
                     $run = 0;
                     $spent = min($bank, $gap);
@@ -50,7 +50,7 @@ class StreakAccounting
         }
         if ($previous !== null) {
             // Today remains available for a check-in until local midnight.
-            $gap = max(0, CarbonImmutable::parse($previous)->diffInDays(CarbonImmutable::parse($today)) - 1);
+            $gap = max(0, (int) CarbonImmutable::parse($previous)->diffInDays(CarbonImmutable::parse($today)) - 1);
             if ($gap > 0) {
                 $run = 0;
                 $spent = min($bank, $gap);

@@ -6,6 +6,7 @@ class AdminEmailRegistry
 {
     public const EVENTS = [
         'welcome' => ['WelcomeMail', 'Account registration'],
+        'beta-invite' => ['BetaInviteMail', 'Provider beta invitation'],
         'provider-welcome' => ['ProviderWelcomeMail', 'Provider account registration'],
         'verification' => ['VerifyEmailMail', 'Email verification request'],
         'signin-code' => ['SignInChallengeMail', 'Sign-in verification and security-setting changes'],
@@ -30,8 +31,9 @@ class AdminEmailRegistry
     {
         $user = new User(['name' => 'Preview User', 'email' => 'preview@example.test']);
         $provider = new Provider(['name' => 'Preview Provider', 'email' => 'preview@example.test']);
-        return match ($event) {
+        $mail = match ($event) {
             'welcome' => new \App\Mail\WelcomeMail($user),
+            'beta-invite' => new \App\Mail\BetaInviteMail('Preview Provider', 'Preview Sender'),
             'provider-welcome' => new \App\Mail\ProviderWelcomeMail($provider, true),
             'verification' => new \App\Mail\VerifyEmailMail('000000'),
             'signin-code' => new \App\Mail\SignInChallengeMail('00000000-0000-4000-8000-000000000000', '000000', 'preview@example.test'),
@@ -48,5 +50,8 @@ class AdminEmailRegistry
             'plan-status' => new \App\Mail\StorePlanStatusMail(['platform' => 'apple', 'tier' => 'premium', 'state' => 'active', 'auto_renews' => true, 'expires_at' => now()->addMonth()->toIso8601String(), 'environment' => 'sandbox']),
             default => abort(404),
         };
+
+        // A preview has no delivered message, so templates must inline their images.
+        return $mail->with('previewLogo', 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('images/cozy-logo.png'))));
     }
 }

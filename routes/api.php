@@ -52,6 +52,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'role:admin', 'throttle:60,1,admin-management-'])->prefix('admin')->group(function () {
+        Route::get('workspace-preferences', [\App\Http\Controllers\WorkspacePreferencesController::class, 'adminShow']);
+        Route::patch('workspace-preferences', [\App\Http\Controllers\WorkspacePreferencesController::class, 'adminUpdate']);
         Route::get('operations/summary', \App\Http\Controllers\AdminOverviewController::class)->middleware('admin.manage:metrics');
         Route::middleware('admin.manage:content')->group(function () {
             Route::get('articles', [\App\Http\Controllers\AdminArticleController::class, 'index']);
@@ -119,6 +121,7 @@ Route::prefix('v1')->group(function () {
             Route::get('emails', [\App\Http\Controllers\AdminEmailController::class, 'index']);
             Route::get('emails/{event}/preview', [\App\Http\Controllers\AdminEmailController::class, 'preview']);
             Route::post('emails/test', [\App\Http\Controllers\AdminEmailController::class, 'test'])->middleware('throttle:admin-email-test');
+            Route::post('emails/beta-invite', [\App\Http\Controllers\AdminEmailController::class, 'betaInvite'])->middleware('throttle:admin-beta-invite');
         });
     });
     Route::get('admin/metrics/insights', \App\Http\Controllers\AdminInsightsController::class)
@@ -145,15 +148,15 @@ Route::prefix('v1')->group(function () {
         return response()->json(['message' => 'Test email queued.'], 202);
     })->middleware(['auth:sanctum', 'role:admin', 'throttle:3,60']);
     Route::post('auth/register', [AuthController::class, 'register'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:5,1,register-');
     Route::post('auth/login', [AuthController::class, 'login'])
-        ->middleware(['throttle:10,1', LoginLockout::class]);
-    Route::post('auth/google', [AuthController::class, 'googleSignIn'])->middleware('throttle:10,1');
-    Route::post('auth/apple', [AuthController::class, 'appleSignIn'])->middleware('throttle:10,1');
+        ->middleware(['throttle:10,1,login-', LoginLockout::class]);
+    Route::post('auth/google', [AuthController::class, 'googleSignIn'])->middleware('throttle:10,1,google-');
+    Route::post('auth/apple', [AuthController::class, 'appleSignIn'])->middleware('throttle:10,1,apple-');
     Route::post('auth/forgot-password', [PasswordResetController::class, 'forgotPassword'])
-        ->middleware(['throttle:5,1', 'throttle:password-reset-email']);
+        ->middleware(['throttle:5,1,forgot-', 'throttle:password-reset-email']);
     Route::post('auth/reset-password', [PasswordResetController::class, 'resetPassword'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:5,1,reset-');
 });
 
 Route::middleware(['auth:sanctum', EnsurePatient::class, \App\Http\Middleware\EnforcePlanAccess::class])->prefix('v1')->group(function () {
@@ -378,6 +381,8 @@ Route::prefix('v1/provider')->group(function () {
     Route::post('auth/forgot-password', [$controller, 'forgotPassword'])->middleware(['throttle:5,1', 'throttle:provider-password-reset-email']);
     Route::post('auth/reset-password', [$controller, 'resetPassword'])->middleware('throttle:5,1');
     Route::middleware(['auth:provider', EnsureActiveProvider::class])->group(function () use ($controller) {
+        Route::get('workspace-preferences', [\App\Http\Controllers\WorkspacePreferencesController::class, 'providerShow'])->middleware('throttle:60,1');
+        Route::patch('workspace-preferences', [\App\Http\Controllers\WorkspacePreferencesController::class, 'providerUpdate'])->middleware('throttle:30,1');
     Route::post('audio-attachments', [\App\Http\Controllers\Api\V1\AudioAttachmentController::class, 'store'])->middleware('throttle:20,1');
     Route::get('audio-attachments/{id}', [\App\Http\Controllers\Api\V1\AudioAttachmentController::class, 'show'])->whereUuid('id');
 
