@@ -1,8 +1,8 @@
 @php
     // Delivered mail loads the background from the API; previews have no message, so inline it.
     $moodBg = isset($message) && empty($previewLogo)
-        ? rtrim((string) config('app.url'), '/').'/images/mood-faces.png'
-        : 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('images/mood-faces.png')));
+        ? rtrim((string) config('app.url'), '/').'/images/mood-faces-2.png'
+        : 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('images/mood-faces-2.png')));
 @endphp
 <!doctype html>
 <html lang="en">
