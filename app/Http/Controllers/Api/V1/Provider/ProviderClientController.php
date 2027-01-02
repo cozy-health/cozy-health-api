@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1\Provider;
 use App\Http\Controllers\Controller;
 use App\Models\JournalEntry;
 use App\Models\MoodEntry;
-use App\Models\ProviderAccessLog;
 use App\Models\QuizAttempt;
 use App\Services\Provider\ProviderAudit;
 use App\Services\Provider\ProviderClientAccess;
@@ -26,8 +25,7 @@ class ProviderClientController extends Controller
                 return $this->client($link, $link->consent_moods ? ($summaries[$link->user_id] ?? null) : null);
             });
             if ($links->isEmpty()) {
-                ProviderAccessLog::create(['provider_id' => $request->user()->id, 'action' => 'list', 'resource_type' => 'client',
-                    'ip_address' => $request->ip(), 'user_agent' => $request->userAgent()]);
+                ProviderAudit::write($request, ['provider_id' => $request->user()->id, 'action' => 'list', 'resource_type' => 'client']);
             }
 
             return response()->json($clients)->header('Cache-Control', 'private, no-store');
@@ -76,6 +74,18 @@ class ProviderClientController extends Controller
     public function journals(Request $request, string $userId)
     {
         return $this->entries($request, $userId, 'journals');
+    }
+
+    /** Copies the patient chose to send. Text stays behind the audited single-copy endpoint. */
+    public function journalShares(Request $request, string $userId, \App\Services\Provider\JournalSharingService $shares)
+    {
+        return DB::transaction(function () use ($request, $userId, $shares) {
+            $link = ProviderClientAccess::link($request, $userId, 'journals');
+            $copies = $shares->listFor($link);
+            ProviderAudit::record($request, $link, 'list', 'journal_share');
+
+            return response()->json(['data' => $copies])->header('Cache-Control', 'private, no-store');
+        });
     }
 
     public function quizzes(Request $request, string $userId)

@@ -403,6 +403,7 @@ Route::prefix('v1/provider')->group(function () {
     Route::get('conversations/{linkId}/messages', [\App\Http\Controllers\Api\V1\Provider\ProviderMessageController::class, 'messages'])->middleware('throttle:60,1');
     Route::post('conversations/{linkId}/messages', [\App\Http\Controllers\Api\V1\Provider\ProviderMessageController::class, 'store'])->middleware('throttle:60,1');
     Route::post('conversations/{linkId}/read', [\App\Http\Controllers\Api\V1\Provider\ProviderMessageController::class, 'read'])->middleware('throttle:60,1');
+    Route::post('conversations/{linkId}/no-reply', [\App\Http\Controllers\Api\V1\Provider\ProviderMessageController::class, 'noReply'])->middleware('throttle:60,1');
         $clients = ProviderClientController::class;
         Route::get('quiz-shares', [\App\Http\Controllers\Api\V1\Provider\ProviderQuizSharingController::class, 'index']);
         Route::get('quiz-shares/{id}', [\App\Http\Controllers\Api\V1\Provider\ProviderQuizSharingController::class, 'show']);
@@ -411,6 +412,7 @@ Route::prefix('v1/provider')->group(function () {
         Route::get('clients/{userId}/insights', [$clients, 'insights']);
         Route::get('clients/{userId}/moods', [$clients, 'moods']);
         Route::get('clients/{userId}/journals', [$clients, 'journals']);
+        Route::get('clients/{userId}/journal-shares', [$clients, 'journalShares'])->middleware('throttle:60,1');
         Route::get('clients/{userId}/quizzes', [$clients, 'quizzes']);
         Route::get('clients/{userId}/consents', [$clients, 'consents']);
         $notes = ProviderNotesController::class;

@@ -22,8 +22,7 @@ class ProviderOverviewController extends Controller
                     ->where('sender', 'patient')->whereNull('read_at')->count(),
                 'shared_assessments' => $visible->shares($request->user(), $links)->count(),
             ];
-            ProviderAccessLog::create(['provider_id' => $request->user()->id, 'action' => 'view', 'resource_type' => 'overview',
-                'ip_address' => $request->ip(), 'user_agent' => $request->userAgent()]);
+            \App\Services\Provider\ProviderAudit::write($request, ['provider_id' => $request->user()->id, 'action' => 'view', 'resource_type' => 'overview']);
             return response()->json(['data' => ['checked_at' => now('UTC')->toIso8601String(), 'totals' => $totals]])
                 ->header('Cache-Control', 'private, no-store');
         });

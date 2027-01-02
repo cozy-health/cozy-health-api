@@ -11659,6 +11659,61 @@
           }
         },
         {
+          "name": "POST provider/conversations/{linkId}/no-reply",
+          "x-cozy-operation-id": "post_provider__conversations___linkId___no_reply",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{provider_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/provider/conversations/:linkId/no-reply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "provider",
+                "conversations",
+                ":linkId",
+                "no-reply"
+              ],
+              "variable": [
+                {
+                  "key": "linkId",
+                  "value": "{{linkId}}"
+                }
+              ]
+            },
+            "description": "Current provider operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/Provider/ProviderMessageController.php:186. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "GET provider/quiz-shares",
           "x-cozy-operation-id": "get_provider__quiz_shares",
           "request": {
@@ -11930,6 +11985,48 @@
                 "clients",
                 ":userId",
                 "journals"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Current provider operation. Authentication does not bypass role, ownership, plan, consent or reviewer checks. Source: app/Http/Controllers/Api/V1/Provider/ProviderClientController.php:62. \nFill owned synthetic fixture variables before executing. A queued/processing response does not establish delivery/deletion."
+          }
+        },
+        {
+          "name": "GET provider/clients/{userId}/journal-shares",
+          "x-cozy-operation-id": "get_provider__clients___userId___journal_shares",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{provider_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/provider/clients/:userId/journal-shares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "provider",
+                "clients",
+                ":userId",
+                "journal-shares"
               ],
               "variable": [
                 {

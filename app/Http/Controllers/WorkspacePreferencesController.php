@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 class WorkspacePreferencesController extends Controller
 {
     private const DEFAULTS = ['theme' => 'system', 'accent' => 'blue', 'layout' => 'overview',
-        'density' => 'comfortable', 'sidebar_collapsed' => false, 'tour_state' => 'new',
+        'density' => 'comfortable', 'sidebar_collapsed' => false, 'text_size' => 'standard', 'motion' => 'full', 'tour_state' => 'new',
         'tour_step' => 0, 'tour_version' => 1];
 
     public function adminShow(Request $request) { return $this->read('user_id', $request->user()->id); }
@@ -31,10 +31,12 @@ class WorkspacePreferencesController extends Controller
         $request->validate(['user_id' => 'prohibited', 'provider_id' => 'prohibited', 'id' => 'prohibited']);
         $patch = $request->validate([
             'theme' => ['sometimes', Rule::in(['system', 'light', 'dark'])],
-            'accent' => ['sometimes', Rule::in(['blue', 'violet', 'teal'])],
+            'accent' => ['sometimes', Rule::in(['blue', 'violet', 'teal', 'indigo', 'plum'])],
             'layout' => ['sometimes', Rule::in(['overview', 'focus'])],
             'density' => ['sometimes', Rule::in(['comfortable', 'compact'])],
             'sidebar_collapsed' => 'sometimes|boolean',
+            'text_size' => ['sometimes', Rule::in(['standard', 'large'])],
+            'motion' => ['sometimes', Rule::in(['full', 'reduced'])],
             'tour_state' => ['sometimes', Rule::in(['new', 'dismissed', 'completed'])],
             'tour_step' => 'sometimes|integer|min:0|max:3',
             'tour_version' => 'sometimes|integer|in:1',
