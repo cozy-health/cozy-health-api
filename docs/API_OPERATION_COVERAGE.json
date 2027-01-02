@@ -500,6 +500,16 @@
     "source": "app/Http/Controllers/AdminEmailController.php:21"
   },
   {
+    "method": "POST",
+    "path": "/api/v1/admin/emails/beta-invite",
+    "operation_id": "post_admin__emails__beta-invite",
+    "classification": "admin",
+    "authentication": "admin",
+    "handler": "App\\Http\\Controllers\\AdminEmailController@betaInvite",
+    "validation_sources": [],
+    "source": "app/Http/Controllers/AdminEmailController.php"
+  },
+  {
     "method": "GET",
     "path": "/api/v1/admin/metrics/insights",
     "operation_id": "get_admin__metrics__insights",
