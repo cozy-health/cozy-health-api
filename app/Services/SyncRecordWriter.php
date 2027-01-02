@@ -74,10 +74,20 @@ class SyncRecordWriter
         if ($type === 'mood_entry') {
             // Sync also carries partial edits: validate the resulting record,
             // retaining omitted fields and rejecting invalid explicit changes.
-            Validator::make(
-                [...($record?->toArray() ?? []), ...$data],
-                (new MoodEntryRequest)->rules()
-            )->validate();
+            $rules = (new MoodEntryRequest)->rules();
+            if ($record) {
+                // Early app versions stored short ids and -1 for unanswered
+                // scales. Only judge what this edit actually changes.
+                unset($rules['id']);
+                $stored = $record->toArray();
+                foreach (array_keys($rules) as $field) {
+                    $name = explode('.', $field)[0];
+                    if (! array_key_exists($name, $data) || $data[$name] === ($stored[$name] ?? null)) {
+                        unset($rules[$field]);
+                    }
+                }
+            }
+            Validator::make([...($record?->toArray() ?? []), ...$data], $rules)->validate();
         }
         if ($type === 'safety_plan') {
             Validator::make($data, (new SafetyPlanRequest)->rules())->validate();
