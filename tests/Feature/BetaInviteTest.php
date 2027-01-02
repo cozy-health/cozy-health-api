@@ -22,11 +22,11 @@ it('does not let a guest send a beta invitation', function () {
 });
 
 it('inlines the face background in previews and links it in delivered mail', function () {
-    expect(\App\Services\AdminEmailRegistry::preview('beta-invite')->render())->not->toContain('/images/mood-faces.png');
+    expect(\App\Services\AdminEmailRegistry::preview('beta-invite')->render())->not->toContain('/images/mood-faces-2.png');
     config(['app.url' => 'https://api.example.test', 'mail.default' => 'array', 'mail.mailers.array' => ['transport' => 'array']]);
     $mail = new BetaInviteMail('Ada', 'Sam Sender');
     $html = '';
     $mail->withSymfonyMessage(function ($message) use (&$html) { $html = $message->getHtmlBody(); });
     Mail::to('preview@example.test')->sendNow($mail);
-    expect($html)->toContain('https://api.example.test/images/mood-faces.png');
+    expect($html)->toContain('https://api.example.test/images/mood-faces-2.png');
 });
