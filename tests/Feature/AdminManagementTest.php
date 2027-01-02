@@ -175,6 +175,13 @@ class AdminManagementTest extends TestCase
         $this->postJson('/api/v1/wellness/challenges/'.$id.'/complete', ['day' => 1])->assertOk();
         $this->postJson('/api/v1/wellness/challenges/'.$id.'/complete', ['day' => 2])->assertUnprocessable();
         $this->assertDatabaseCount('challenge_completions', 1);
+        $this->getJson('/api/v1/wellness/achievements')->assertOk()->assertJsonCount(0, 'data');
+        $this->travel(1)->days();
+        $this->postJson('/api/v1/wellness/challenges/'.$id.'/complete', ['day' => 2])->assertOk();
+        $finished = now()->toDateString();
+        $this->travel(3)->days();
+        $this->getJson('/api/v1/wellness/achievements')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.milestone', 'challenge_'.$id)->assertJsonPath('data.0.earned_date', $finished);
     }
     public function test_email_previews_use_fixtures_and_queue_tests_are_audited(): void
     {

@@ -61,7 +61,7 @@ class AuthSessionController extends Controller
     public function password(Request $request, AuthSessions $sessions)
     {
         $data = $request->validate(['current_password' => ['required', 'string'],
-            'password' => ['required', 'confirmed', new \App\Rules\StrongPassword]]);
+            'password' => ['required', 'confirmed', new \App\Rules\StrongPassword(mixed: true)]]);
         DB::transaction(function () use ($request, $data, $sessions) {
             $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             abort_unless(Hash::check($data['current_password'], $user->password), 422, 'Current password was not accepted.');
