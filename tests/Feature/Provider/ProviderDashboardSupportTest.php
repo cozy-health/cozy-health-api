@@ -108,6 +108,28 @@ class ProviderDashboardSupportTest extends ProviderDataTestCase
         $this->getJson('/api/v1/provider/clients')->assertOk()->assertJsonPath('0.mood_summary', null);
     }
 
+    public function test_each_day_carries_its_newest_mood(): void
+    {
+        $this->travelTo('2027-01-02 20:00:00');
+        $provider = $this->provider();
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        $this->link($provider, $user, ['consent_moods' => true]);
+        // Saved newest first, so the result cannot depend on row order.
+        foreach ([['Angry', 7, '18:00:00'], ['good', 4, '08:00:00']] as [$mood, $intensity, $time]) {
+            MoodEntry::create(['id' => (string) Str::uuid(), 'user_id' => $user->id, 'mood' => $mood,
+                'intensity' => $intensity, 'client_created_at' => "2027-01-02 $time"]);
+        }
+
+        $this->asProvider($provider)->getJson('/api/v1/provider/clients')->assertOk()
+            ->assertJsonPath('0.mood_summary.latest_mood', 'angry')
+            ->assertJsonPath('0.mood_summary.days.6.latest_mood', 'angry')
+            ->assertJsonPath('0.mood_summary.days.6.latest_intensity', 7)
+            ->assertJsonPath('0.mood_summary.days.6.check_ins', 2)
+            ->assertJsonPath('0.mood_summary.days.5.latest_mood', null);
+        $this->getJson("/api/v1/provider/clients/{$user->id}/insights?period=week")->assertOk()
+            ->assertJsonPath('data.buckets.6.latest_mood', 'angry');
+    }
+
     public function test_journal_copy_list_is_consent_and_provider_scoped_and_has_no_text(): void
     {
         $provider = $this->provider();

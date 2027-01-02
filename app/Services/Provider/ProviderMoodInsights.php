@@ -34,9 +34,12 @@ class ProviderMoodInsights
             $period = $this->period('week', $timezone);
             $own = $entries->where('user_id', $link->user_id);
             $summary = $this->aggregate($own, $period);
-            // Seven patient-local days, oldest first, for the dashboard's day dots.
+            // Seven patient-local days, oldest first, each with its newest check-in for the mood face.
             $summary['days'] = array_map(fn ($day) => ['date' => $day['start'], 'check_ins' => $day['check_ins'],
-                'negative_check_ins' => $day['negative']], $this->buckets($own, $period));
+                'negative_check_ins' => $day['negative'], 'latest_mood' => $day['latest_mood'],
+                'latest_intensity' => $day['latest_intensity']], $this->buckets($own, $period));
+            $newest = array_values(array_filter($summary['days'], fn ($day) => $day['latest_mood'] !== null));
+            $summary['latest_mood'] = $newest ? $newest[count($newest) - 1]['latest_mood'] : null;
             $summary['latest_check_in'] = isset($latest[$link->user_id])
                 ? CarbonImmutable::parse($latest[$link->user_id], 'UTC')->toIso8601String() : null;
             $summaries[$link->user_id] = $summary;
@@ -167,7 +170,7 @@ class ProviderMoodInsights
             $key = $period['bucket_unit'] === 'month' ? $start->format('Y-m') : $start->format('Y-m-d');
             $buckets[$key] = ['key' => $key, 'label' => $period['bucket_unit'] === 'month' ? $start->format('M') : $start->format('M j'),
                 'start' => $start->format('Y-m-d'), 'end' => $end->format('Y-m-d'), 'check_ins' => 0,
-                'positive' => 0, 'negative' => 0, 'neutral' => 0, 'unclassified' => 0, '_intensity' => []];
+                'positive' => 0, 'negative' => 0, 'neutral' => 0, 'unclassified' => 0, 'latest_mood' => null, 'latest_intensity' => null, '_intensity' => [], '_latest' => null];
             $cursor = $period['bucket_unit'] === 'month' ? $cursor->addMonth()->startOfMonth() : $cursor->addDay();
         }
         foreach ($entries as $entry) {
@@ -178,10 +181,15 @@ class ProviderMoodInsights
             $buckets[$key]['check_ins']++;
             $buckets[$key][$class]++;
             if (is_numeric($entry->intensity)) $buckets[$key]['_intensity'][] = (float) $entry->intensity;
+            if ($buckets[$key]['_latest'] === null || $local->gt($buckets[$key]['_latest'])) {
+                $buckets[$key]['_latest'] = $local;
+                $buckets[$key]['latest_mood'] = strtolower(trim((string) $entry->mood)) ?: null;
+                $buckets[$key]['latest_intensity'] = is_numeric($entry->intensity) ? (float) $entry->intensity : null;
+            }
         }
         return array_values(array_map(function ($bucket) {
             $values = $bucket['_intensity'];
-            unset($bucket['_intensity']);
+            unset($bucket['_intensity'], $bucket['_latest']);
             $bucket['average_intensity'] = $values ? round(array_sum($values) / count($values), 1) : null;
             return $bucket;
         }, $buckets));
